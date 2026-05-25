@@ -113,13 +113,20 @@
         // Load Firebase config from a local, gitignored file `firebase-config.js`.
         // Create `firebase-config.js` from `firebase-config.js.example` and keep it private.
         let db;
+        let firebaseLoaded = false;
         try {
             const { firebaseConfig } = await import('./firebase-config.js');
             const app = initializeApp(firebaseConfig);
             db = getDatabase(app);
+            firebaseLoaded = true;
         } catch (err) {
             console.error('Failed to load ./firebase-config.js — create it locally from firebase-config.js.example', err);
+            const banner = document.createElement('div');
+            banner.style = 'position:fixed;top:0;left:0;right:0;background:#ff4d4f;color:#fff;padding:12px;text-align:center;z-index:9999;font-weight:700;';
+            banner.innerText = 'Firebase config missing. Add env vars in Vercel or create firebase-config.js locally.';
+            document.body.prepend(banner);
         }
+
     const wallContainer = document.getElementById('wall');
     const toggleBtn = document.getElementById('layoutToggle');
 
@@ -133,10 +140,13 @@
         }
     });
 
-    const messagesRef = ref(db, 'messages');
-    let zIndexCounter = 1; 
-    
-    onChildAdded(messagesRef, (snapshot) => {
+    if (!firebaseLoaded) {
+        console.warn('Firebase not loaded; wall content will not sync.');
+    } else {
+        const messagesRef = ref(db, 'messages');
+        let zIndexCounter = 1; 
+        
+        onChildAdded(messagesRef, (snapshot) => {
         const data = snapshot.val();
         const note = document.createElement('div');
         note.className = 'note';
@@ -165,7 +175,8 @@
         }
 
         wallContainer.appendChild(note);
-    });
+        });
+    }
 </script>
 </body>
 </html>
