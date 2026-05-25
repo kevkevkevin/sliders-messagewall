@@ -1,0 +1,7 @@
+# Ignore local Firebase config and environment files
+firebase-config.js
+.env.local
+
+# Node / build artifacts (if you add a build step later)
+node_modules/
+dist/

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Interactive Sticky Wall</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            margin: 0; 
+            background: #fff; 
+            font-family: 'Cairo', sans-serif; 
+            overflow: hidden; 
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+        
+        header { 
+            position: absolute; 
+            top: 20px; left: 50%; 
+            transform: translateX(-50%); 
+            z-index: 999; 
+            color: #e4002b; 
+            font-family: sans-serif;
+            font-size: 24px; 
+            letter-spacing: 5px; 
+            pointer-events: none;
+        }
+
+        /* MODERN LAYOUT TOGGLE BUTTON */
+        #layoutToggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: #e4002b;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-family: sans-serif;
+            font-weight: bold;
+            font-size: 14px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        #layoutToggle:hover { transform: scale(1.05); background: #ff3b5c; }
+        
+        /* ORIGINAL STICKY WALL STATE */
+        #wall { width: 100vw; height: 100vh; position: relative; }
+
+        .note { 
+            position: absolute; 
+            width: 250px; 
+            min-height: 250px;
+            padding: 30px; 
+            box-sizing: border-box;
+            /* box-shadow: 5px 5px 15px rgba(0,0,0,0.4); */
+            display: flex;
+            flex-direction: column;
+            color: #111;
+            background-image: url('./slidersMessageWall.png'); /* ⚠️ REPLACE WITH YOUR CARD DESIGN */
+            background-color: #fff;
+            background-size: cover;
+            background-position: center;
+            animation: fadeIn 0.8s ease-out forwards, float 6s ease-in-out infinite alternate;
+        }
+
+        .note h3 { margin: 0 0 10px 0; font-size: 16px; border-bottom: 2px dashed rgba(0,0,0,0.15); padding-bottom: 5px; text-align: center  }
+        .note p { font-size: 24px; line-height: 1.2; margin: 0; text-align: center }
+        .note img { max-width: 100%; }
+
+        /* TOGGLED CLEAN GRID STATE */
+        #wall.grid-mode {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            padding: 100px 40px 40px 40px;
+            justify-content: center;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+        /* Overriding absolute placements to force a rigid grid layout */
+        #wall.grid-mode .note {
+            position: relative !important;
+            left: auto !important;
+            top: auto !important;
+            transform: rotate(0deg) !important;
+            margin: 0 !important;
+            animation: fadeIn 0.5s ease-out forwards !important; /* Disables chaotic floating */
+            width: 250px;
+            height: 250px;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: scale(1.5) rotate(var(--rot)) translateY(50px); }
+            100% { opacity: 1; transform: scale(1) rotate(var(--rot)) translateY(0); }
+        }
+        @keyframes float { 0% { margin-top: 0px; } 100% { margin-top: -15px; } }
+    </style>
+</head>
+<body>
+
+<button id="layoutToggle">Toggle Grid View 🎛️</button>
+<header><img src="https://sliders.agency/wp-content/uploads/2025/02/newLogo.png" width="150"></header>
+<div id="wall"></div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getDatabase, ref, onChildAdded } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        // Load Firebase config from a local, gitignored file `firebase-config.js`.
+        // Create `firebase-config.js` from `firebase-config.js.example` and keep it private.
+        let db;
+        try {
+            const { firebaseConfig } = await import('./firebase-config.js');
+            const app = initializeApp(firebaseConfig);
+            db = getDatabase(app);
+        } catch (err) {
+            console.error('Failed to load ./firebase-config.js — create it locally from firebase-config.js.example', err);
+        }
+    const wallContainer = document.getElementById('wall');
+    const toggleBtn = document.getElementById('layoutToggle');
+
+    // Toggle logic
+    toggleBtn.addEventListener('click', () => {
+        wallContainer.classList.toggle('grid-mode');
+        if(wallContainer.classList.contains('grid-mode')) {
+            toggleBtn.innerText = "Toggle Sticky View 📌";
+        } else {
+            toggleBtn.innerText = "Toggle Grid View 🎛️";
+        }
+    });
+
+    const messagesRef = ref(db, 'messages');
+    let zIndexCounter = 1; 
+    
+    onChildAdded(messagesRef, (snapshot) => {
+        const data = snapshot.val();
+        const note = document.createElement('div');
+        note.className = 'note';
+
+        const randomRot = Math.floor(Math.random() * 30) - 15; 
+        const randomX = Math.floor(Math.random() * 80) + 5; 
+        const randomY = Math.floor(Math.random() * 75) + 10; 
+
+        note.style.left = `${randomX}vw`;
+        note.style.top = `${randomY}vh`;
+        note.style.setProperty('--rot', `${randomRot}deg`);
+        note.style.zIndex = zIndexCounter++; 
+
+        const nameElement = document.createElement('h3');
+        nameElement.innerText = data.name;
+        note.appendChild(nameElement);
+
+        if (data.mode === 'text') {
+            const textElement = document.createElement('p');
+            textElement.innerText = data.content;
+            note.appendChild(textElement);
+        } else if (data.mode === 'draw') {
+            const imgElement = document.createElement('img');
+            imgElement.src = data.content;
+            note.appendChild(imgElement);
+        }
+
+        wallContainer.appendChild(note);
+    });
+</script>
+</body>
+</html>
