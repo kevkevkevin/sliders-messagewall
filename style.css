@@ -21,6 +21,33 @@
         header {
             margin-bottom: 20px;
         }
+
+        #fullscreenBtn {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 999;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.95);
+            color: #0067a7;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+
+        #fullscreenBtn:hover {
+            transform: scale(1.05);
+            background: #0067a7;
+            color: #fff;
+        }
+
         /* .footer {
             position: fixed;
             bottom: 0;

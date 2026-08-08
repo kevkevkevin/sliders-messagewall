@@ -8,6 +8,7 @@
 </head>
 <body>
 <header><img src="./sansLogo.png" width="100"></header>
+<button id="fullscreenBtn" aria-label="Enter full screen" title="Enter full screen">⛶</button>
 <div class="app-container">
     <img src="./sansImg.png" alt="Guest Image">
     <div id="step-1" class="step active">
@@ -55,6 +56,36 @@
             banner.innerText = 'Firebase configuration connection failed. Check Vercel settings.';
             document.body.prepend(banner);
         }
+
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    function updateFullscreenButton() {
+        if (!fullscreenBtn) return;
+        if (document.fullscreenElement) {
+            fullscreenBtn.title = 'Exit full screen';
+            fullscreenBtn.setAttribute('aria-label', 'Exit full screen');
+        } else {
+            fullscreenBtn.title = 'Enter full screen';
+            fullscreenBtn.setAttribute('aria-label', 'Enter full screen');
+        }
+    }
+
+    function toggleFullScreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => {
+                console.warn('Fullscreen request failed:', err);
+            });
+        } else {
+            document.exitFullscreen().catch(err => {
+                console.warn('Exiting fullscreen failed:', err);
+            });
+        }
+    }
+
+    if (fullscreenBtn) {
+        fullscreenBtn.addEventListener('click', toggleFullScreen);
+    }
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
 
     // Navigation Logic
     window.goToStep = function(stepId) {
