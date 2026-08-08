@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sliders Message Wall — Interactive Event Experiences</title>
+    <style>
+        :root {
+            --brand-red: #e4002b;
+            --brand-pink: #ff3b5c;
+            --brand-purple: #9d4edd;
+            --brand-green: #00b4d8;
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'DIN', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Modern Gradient Blur Auroras */
+        .aurora {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(228,0,43,0.15) 0%, rgba(255,59,92,0.05) 70%, transparent 100%);
+            filter: blur(80px);
+            z-index: -1;
+        }
+        .aurora-1 { top: -100px; left: -100px; }
+        .aurora-2 { top: 600px; right: -200px; background: radial-gradient(circle, rgba(157,78,221,0.1) 0%, transparent 70%); }
+
+        /* Container Alignment */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* NAVBAR SECTION */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 0;
+        }
+        .nav-links {
+            display: flex;
+            gap: 35px;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--brand-red); }
+        
+        .cta-btn {
+            background: linear-gradient(135deg, var(--brand-red), var(--brand-pink));
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(228, 0, 43, 0.2);
+            transition: transform 0.3s ease;
+        }
+        .cta-btn:hover { transform: translateY(-2px); }
+
+        /* HERO SECTION */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+            align-items: center;
+            padding: 60px 0 100px 0;
+        }
+        .hero-left h1 {
+            font-size: 56px;
+            font-weight: 900;
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            margin: 0 0 25px 0;
+        }
+        .hero-left h1 span.highlight {
+            color: #10b981; /* Custom image reference green */
+            position: relative;
+        }
+        .hero-left p {
+            font-size: 20px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 40px;
+            max-width: 550px;
+        }
+
+        /* Avatar Pile Component */
+        .trust-badge {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .avatar-group {
+            display: flex;
+        }
+        .avatar-group img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 3px solid white;
+            margin-right: -15px;
+        }
+        .trust-text { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+
+        /* Quick Stats Grid from Image Layout */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            background: white;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+        .stat-box h3 { margin: 0; font-size: 32px; font-weight: 900; color: var(--brand-red); }
+        .stat-box p { margin: 2px 0 0 0; font-size: 14px; color: var(--text-muted); font-weight: 600; }
+
+        /* 3-CARD CAROUSEL FEATURES GRID */
+        .features-section { padding: 80px 0; text-align: center; }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+        }
+        .f-card {
+            padding: 40px 30px;
+            border-radius: 24px;
+            text-align: left;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        .f-card:hover { transform: translateY(-5px); }
+        .f-card.c1 { background: linear-gradient(135deg, #10b981, #059669); }
+        .f-card.c2 { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+        .f-card.c3 { background: linear-gradient(135deg, #a3e635, #65a30d); color: #1e293b; }
+        .f-card h2 { font-size: 28px; font-weight: 800; margin: 0 0 10px 0; }
+        .f-card .badge { width: max-content; padding: 6px 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.25); border-radius: 50px; text-transform: uppercase; }
+        .f-card.c3 .badge { background: rgba(0,0,0,0.08); }
+        .f-card .arrow-icon { position: absolute; top: 30px; right: 30px; background: white; color: #111; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        /* HOW IT WORKS / CASE STUDY LAYOUT */
+        .how-it-works { padding: 80px 0; display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 60px; }
+        .section-sticky-left h2 { font-size: 40px; font-weight: 900; margin: 0 0 15px 0; }
+        .step-stack { display: flex; flex-direction: column; gap: 30px; }
+        .step-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.02);
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+            align-items: center;
+        }
+        .step-card img { width: 100%; border-radius: 12px; background: #f1f5f9; }
+        .step-info h4 { margin: 0 0 5px 0; font-size: 14px; color: var(--brand-red); text-transform: uppercase; letter-spacing: 1px; }
+        .step-info h3 { margin: 0 0 10px 0; font-size: 22px; font-weight: 800; }
+        .step-info p { margin: 0; color: var(--text-muted); line-height: 1.5; font-size: 15px; }
+
+        /* TESTIMONIALS SECTION */
+        .testimonials { padding: 80px 0; text-align: center; background: rgba(228,0,43,0.02); border-radius: 32px; margin-bottom: 60px;}
+        .testimonial-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; margin-top: 40px; }
+        .t-card { background: white; padding: 35px; border-radius: 20px; text-align: left; box-shadow: 0 5px 20px rgba(0,0,0,0.02); }
+        .t-card p { font-size: 16px; color: var(--text-dark); font-weight: 600; line-height: 1.6; font-style: italic; }
+        .t-profile { display: flex; align-items: center; gap: 15px; margin-top: 20px; }
+        .t-profile img { width: 45px; height: 45px; border-radius: 50%; }
+        .t-info h4 { margin: 0; font-size: 16px; font-weight: 700; }
+        .t-info span { font-size: 13px; color: var(--text-muted); }
+
+        /* FAQ SECTION */
+        .faq { padding: 60px 0 100px 0; max-width: 800px; margin: 0 auto; }
+        .faq h2 { text-align: center; font-size: 36px; font-weight: 900; margin-bottom: 40px; }
+        .faq-item { background: white; padding: 25px; border-radius: 16px; margin-bottom: 15px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.01); transition: all 0.3s; }
+        .faq-item:hover { transform: translateY(-2px); }
+        .faq-question { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 18px; }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, margin-top 0.3s ease; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
+        .faq-item.active .faq-answer { max-height: 100px; margin-top: 15px; }
+        .faq-toggle { font-size: 20px; transition: transform 0.3s; font-weight: 300; }
+        .faq-item.active .faq-toggle { transform: rotate(45px); color: var(--brand-red); }
+
+        @media (max-width: 900px) {
+            .hero, .features-grid, .how-it-works, .testimonial-grid { grid-template-columns: 1fr; }
+            .hero-left h1 { font-size: 42px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+
+    <div class="container">
+        <nav>
+            <div class="logo">
+                <img src="https://sliders.agency/wp-content/uploads/2025/02/newLogo.png" width="130" alt="Sliders Agency">
+            </div>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#testimonials">Reviews</a>
+                <a href="#faq">FAQ</a>
+            </div>
+            <a href="/index.html" class="cta-btn">Launch Station 🚀</a>
+        </nav>
+
+        <section class="hero">
+            <div class="hero-left">
+                <div class="trust-badge">
+                    <div class="avatar-group">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="User">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="User">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" alt="User">
+                    </div>
+                    <div class="trust-text">Grow Your Engagement With Our Interactive System</div>
+                </div>
+                <h1>Building live event <span class="highlight">products</span>, brands & experiences.</h1>
+                <p>Transform corporate events, weddings, and exhibitions across Saudi Arabia with an interactive digital wall setup. Let guests make their mark in real-time.</p>
+                <a href="/index.html" class="cta-btn" style="padding: 16px 40px; font-size: 18px;">Try Live Demo Now</a>
+            </div>
+            <div class="hero-right">
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <h3>23+</h3>
+                        <p>Activations Done</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3>1500+</h3>
+                        <p>Messages Shared</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3>100%</h3>
+                        <p>Client Reviews</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3>12</h3>
+                        <p>Regions Supported</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features-section" id="features">
+            <p style="color: var(--brand-red); font-weight: 700; margin:0; text-transform:uppercase; letter-spacing: 1px;">Core System Options</p>
+            <h2 style="font-size: 38px; font-weight: 900; margin: 5px 0 0 0;">Tailored Interactive Formats</h2>
+            <div class="features-grid">
+                <div class="f-card c1">
+                    <span class="badge">Custom Setup</span>
+                    <h2>Brand Guidelines</h2>
+                    <div class="arrow-icon">→</div>
+                </div>
+                <div class="f-card c2">
+                    <span class="badge">Digital Art</span>
+                    <h2>Creative Visual Arts</h2>
+                    <div class="arrow-icon">→</div>
+                </div>
+                <div class="f-card c3">
+                    <span class="badge">UI-UX Design</span>
+                    <h2>Web & Stand Display</h2>
+                    <div class="arrow-icon">→</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="how-it-works" id="how-it-works">
+            <div class="section-sticky-left">
+                <p style="color: var(--brand-red); font-weight: 700; margin:0; text-transform:uppercase; letter-spacing: 1px;">Case Study</p>
+                <h2>How it works in 3 simple stages</h2>
+                <p style="color: var(--text-muted); font-size: 16px; line-height: 1.6;">A premium on-site experience mapped out cleanly to ensure your event flow stays smooth, high-speed, and incredibly secure.</p>
+            </div>
+            <div class="step-stack">
+                <div class="step-card">
+                    <div style="font-size: 50px; text-align: center;">📱</div>
+                    <div class="step-info">
+                        <h4>Stage 01</h4>
+                        <h3>Guest Input via iPad</h3>
+                        <p>Guests arrive at the booth stand, type their name, and choose whether to draw with their finger or type a custom message.</p>
+                    </div>
+                </div>
+                <div class="step-card">
+                    <div style="font-size: 50px; text-align: center;">☁️</div>
+                    <div class="step-info">
+                        <h4>Stage 02</h4>
+                        <h3>Instant Firebase Sync</h3>
+                        <p>The system packages the signature data, converts canvas inputs to standard assets, and updates across channels instantly.</p>
+                    </div>
+                </div>
+                <div class="step-card">
+                    <div style="font-size: 50px; text-align: center;">🖥️</div>
+                    <div class="step-info">
+                        <h4>Stage 03</h4>
+                        <h3>Live Display & QR Download</h3>
+                        <p>The note pops onto the big screen with floating animation. A unique QR code generates on the spot so guests can save it.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="testimonials" id="testimonials">
+            <p style="color: var(--brand-red); font-weight: 700; margin:0; text-transform:uppercase; letter-spacing: 1px;">Testimonials</p>
+            <h2 style="font-size: 38px; font-weight: 900; margin: 5px 0 0 0;">What our clients say about us</h2>
+            <div class="testimonial-grid">
+                <div class="t-card">
+                    <p>"The interactive guest board was the highlight of our booth during Riyadh Season. Flawless live execution and completely zero lag."</p>
+                    <div class="t-profile">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" alt="Sarah K.">
+                        <div class="t-info">
+                            <h4>Sarah K.</h4>
+                            <span>Marketing Director, Corporate Event</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="t-card">
+                    <p>"The grid view option allowed us to capture clear media assets after the gala dinner. The design perfectly matched our premium branding guidelines."</p>
+                    <div class="t-profile">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Khalid M.">
+                        <div class="t-info">
+                            <h4>Khalid M.</h4>
+                            <span>Operations Head, Launch Exhibition</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="faq" id="faq">
+            <h2>Frequently asked questions</h2>
+            <div class="faq-item">
+                <div class="faq-question">Does this system require on-site local servers? <span class="faq-toggle">+</span></div>
+                <div class="faq-answer">No. The entire infrastructure runs via secure, cloud-based configurations (Firebase SDK). All your hardware needs is a stable 4G/5G data connection to interact instantly.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Can we customize the card background design? <span class="faq-toggle">+</span></div>
+                <div class="faq-answer">Yes, absolutely. The system supports full background-image overrides so you can map corporate logos, textures, and custom dimensions cleanly onto the interface.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Can the grid view handle 200+ cards simultaneously? <span class="faq-toggle">+</span></div>
+                <div class="faq-answer">Yes. The grid feature strips away complex canvas floating animations and scales components dynamically with clean CSS scroll logic to manage high volume transparently.</div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Smooth Accordion Dropdown Trigger for FAQ Section
+        document.querySelectorAll('.faq-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+                document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
