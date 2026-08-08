@@ -83,7 +83,30 @@
             transition: all 0.3s ease;
         }
 
-        #layoutToggle:hover {
+        #fullscreenBtn {
+            position: absolute;
+            top: 20px;
+            right: 160px;
+            z-index: 9999;
+            background: #fff;
+            color: #f89c1d;
+            border: none;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            font-family: 'DIN', sans-serif;
+            font-size: 18px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        #layoutToggle:hover,
+        #fullscreenBtn:hover {
             transform: scale(1.05);
             color: #fff;
             background: #0067a7;
@@ -301,6 +324,7 @@
 <body>
 
     <button id="layoutToggle">Toggle Grid View</button>
+    <button id="fullscreenBtn" aria-label="Enter full screen" title="Enter full screen">⛶</button>
     <header>
         <div class="header-bar">
             <div class="header-left">
@@ -658,6 +682,37 @@
         wallContainer.addEventListener('touchend', () => {
             isUserActiveScrolling = false;
         }, { passive: true });
+
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+        function updateFullscreenButton() {
+            if (!fullscreenBtn) return;
+            if (document.fullscreenElement) {
+                fullscreenBtn.title = 'Exit full screen';
+                fullscreenBtn.setAttribute('aria-label', 'Exit full screen');
+            } else {
+                fullscreenBtn.title = 'Enter full screen';
+                fullscreenBtn.setAttribute('aria-label', 'Enter full screen');
+            }
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch((err) => {
+                    console.warn('Fullscreen request failed:', err);
+                });
+            } else {
+                document.exitFullscreen().catch((err) => {
+                    console.warn('Exiting fullscreen failed:', err);
+                });
+            }
+        }
+
+        document.addEventListener('fullscreenchange', updateFullscreenButton);
+
+        if (fullscreenBtn) {
+            fullscreenBtn.addEventListener('click', toggleFullScreen);
+        }
 
         // Toggle logic
         toggleBtn.addEventListener('click', () => {
