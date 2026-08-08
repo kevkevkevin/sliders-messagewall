@@ -111,6 +111,7 @@
             background-color: #fff;
             background-size: cover;
             background-position: center;
+            border-radius: 5px;
             animation: fadeIn 0.8s ease-out forwards, float 6s ease-in-out infinite alternate;
             cursor: grab;
             user-select: none;
@@ -136,16 +137,7 @@
             max-width: 100%;
         }
 
-        /* Small floating corner badge inside each card */
-        .note .corner-badge {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            width: 56px;
-            height: auto;
-            pointer-events: none;
-            z-index: 12;
-        }
+        /* corner badge removed — cards are simplified */
 
         /* DRAGGABLE CARD STATES */
         .note.dragging {
@@ -270,6 +262,7 @@
             /* Prevent notes from shrinking */
             cursor: default;
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
+            border-radius: 5px !important;
         }
 
         /* Dragged-out cards floating on top of grid view */
@@ -695,12 +688,6 @@
                 note.style.top = `${randomY}vh`;
                 note.style.setProperty('--rot', `${randomRot}deg`);
                 note.style.zIndex = zIndexCounter++;
-
-                const badge = document.createElement('img');
-                badge.src = './sansImg.png';
-                badge.className = 'corner-badge';
-                badge.alt = '';
-                note.appendChild(badge);
 
                 const nameElement = document.createElement('h3');
                 nameElement.innerText = data.name;
